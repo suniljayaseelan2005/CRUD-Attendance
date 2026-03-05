@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance Register</title>
+
+<style>
+
+body{
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#0cc8ac,#f6f7f8);
+    margin:0;
+    padding:0;
+}
+
+.container{
+    width:800px;
+    margin:60px auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:5px;
+}
+
+h1 span{
+    color:#fb9302;
+    font-weight:bold;
+}
+
+.subtitle{
+    text-align:center;
+    color:#666;
+    margin-bottom:25px;
+}
+
+.form{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+input, select{
+    padding:10px;
+    flex:1;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    color:white;
+    font-weight:500;
+}
+
+.addBtn{
+    background:#28a745;
+}
+
+.updateBtn{
+    background:#ffc107;
+    color:black;
+}
+
+.deleteBtn{
+    background:#dc3545;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th{
+    background:#007bff;
+    color:white;
+}
+
+th, td{
+    padding:12px;
+    border:1px solid #ddd;
+    text-align:center;
+}
+
+tr:nth-child(even){
+    background:#f8f8f8;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1><span>Swivel Technology</span></h1>
+<p class="subtitle">Attendance Register</p>
+
+<div class="form">
+<input type="text" id="name" placeholder="Enter Name">
+
+<select id="status">
+<option value="Present">Present</option>
+<option value="Absent">Absent</option>
+</select>
+
+<button class="addBtn" onclick="addAttendance()">Add</button>
+</div>
+
+<table id="attendanceTable">
+<thead>
+<tr>
+<th>Name</th>
+<th>Status</th>
+<th>Date</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+</table>
+
+</div>
+
+<script>
+
+let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+let editIndex = -1;
+
+function displayAttendance(){
+
+let tableBody = document.querySelector("#attendanceTable tbody");
+tableBody.innerHTML="";
+
+attendance.forEach((item,index)=>{
+
+let row = `
+<tr>
+<td>${item.name}</td>
+<td>${item.status}</td>
+<td>${item.date}</td>
+
+<td>
+<button class="updateBtn" onclick="editAttendance(${index})">Update</button>
+<button class="deleteBtn" onclick="deleteAttendance(${index})">Delete</button>
+</td>
+
+</tr>
+`;
+
+tableBody.innerHTML += row;
+
+});
+
+}
+
+function addAttendance(){
+
+let name=document.getElementById("name").value;
+let status=document.getElementById("status").value;
+
+if(name===""){
+alert("Please enter name");
+return;
+}
+
+let today=new Date().toLocaleDateString();
+
+if(editIndex===-1){
+
+attendance.push({
+name:name,
+status:status,
+date:today
+});
+
+alert("Attendance saved successfully");
+
+}else{
+
+attendance[editIndex].name=name;
+attendance[editIndex].status=status;
+
+alert("Attendance updated successfully");
+
+editIndex=-1;
+
+}
+
+localStorage.setItem("attendance",JSON.stringify(attendance));
+
+document.getElementById("name").value="";
+
+displayAttendance();
+
+}
+
+function editAttendance(index){
+
+let data=attendance[index];
+
+document.getElementById("name").value=data.name;
+document.getElementById("status").value=data.status;
+
+editIndex=index;
+
+}
+
+function deleteAttendance(index){
+
+if(confirm("Are you sure you want to delete?")){
+
+attendance.splice(index,1);
+
+localStorage.setItem("attendance",JSON.stringify(attendance));
+
+displayAttendance();
+
+}
+
+}
+
+displayAttendance();
+
+</script>
+
+</body>
+</html>
